@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Will you marry me? by diya · Pull Request #1 · diya/us-forever</title>
+
+  <!-- Same three font families you had before. We just use them differently. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===========================================================
+       DESIGN TOKENS  (CSS custom properties = reusable variables)
+       Real GitHub light-mode palette + your two romantic accents.
+    =========================================================== */
+    :root {
+      /* GitHub neutrals */
+      --bg:           #ffffff;
+      --bg-subtle:    #f6f8fa;
+      --bg-hover:     #eaeef2;
+      --border:       #d0d7de;
+      --border-soft:  #d8dee4;
+      --text:         #1f2328;
+      --text-muted:   #59636e;
+      --text-faint:   #8c959f;
+      --link:         #0969da;
+
+      /* GitHub status colors */
+      --green:        #1f883d;
+      --green-hover:  #1a7f37;
+      --green-bg:     #dafbe1;
+      --green-border: #aceebb;
+      --purple:       #8250df;       /* "merged" badge */
+      --purple-bg:    #fbefff;
+
+      /* Your two romantic accents — used only at peak moments */
+      --marigold:     #E5A04F;
+      --rose:         #E8826B;
+
+      /* Fonts: same three as before, deployed with restraint */
+      --font-body:    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono:    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --font-display: 'Instrument Serif', Georgia, serif;
+    }
+
+    /* Reset */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ===========================================================
+       TOP NAV  —  the dark GitHub bar
+    =========================================================== */
+    .nav {
+      background: #1f2328;
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 14px;
+    }
+    .nav-logo { font-size: 22px; line-height: 1; }
+    .nav-path { opacity: 0.85; }
+    .nav-path .sep { opacity: 0.5; margin: 0 4px; }
+
+    /* ===========================================================
+       REPO HEADER  —  owner / repo, badge, fake action buttons
+    =========================================================== */
+    .repo-header {
+      padding: 16px 24px 0;
+      background: var(--bg);
+    }
+    .repo-name {
+      font-size: 20px;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .repo-name .owner,
+    .repo-name .name { color: var(--link); font-weight: 600; }
+    .repo-name .slash { color: var(--text-muted); }
+    .repo-badge {
+      font-size: 12px;
+      padding: 0 7px;
+      border: 1px solid var(--border);
+      border-radius: 2em;
+      color: var(--text-muted);
+      line-height: 20px;
+    }
+
+    .repo-tabs {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px 0;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .repo-tab {
+      padding: 8px 12px 10px;
+      font-size: 14px;
+      color: var(--text);
+      border-bottom: 2px solid transparent;
+      cursor: default;
+      white-space: nowrap;
+    }
+    .repo-tab.active { border-bottom-color: #fd8c73; font-weight: 600; }
+    .repo-tab .count {
+      background: rgba(175,184,193,0.2);
+      padding: 0 7px;
+      border-radius: 2em;
+      font-size: 12px;
+      color: var(--text);
+      margin-left: 4px;
+    }
+
+    /* ===========================================================
+       MAIN CONTAINER  —  capped width like real GitHub
+    =========================================================== */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 24px 48px;
+    }
+
+    /* PR title block */
+    .pr-title {
+      font-size: 32px;
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+    .pr-title .pr-num { color: var(--text-muted); font-weight: 300; margin-left: 6px; }
+
+    .pr-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .pr-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green);
+      color: white;
+      padding: 5px 12px;
+      border-radius: 2em;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .pr-status-pill::before {
+      content: "";
+      width: 8px; height: 8px;
+      background: white;
+      border-radius: 50%;
+    }
+    .pr-meta-text { color: var(--text-muted); font-size: 14px; }
+    .pr-meta-text strong { color: var(--text); font-weight: 600; }
+    .branch {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg-subtle);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Content tabs (Conversation / Commits / Checks / Files) */
+    .content-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .ct {
+      padding: 6px 12px;
+      font-size: 14px;
+      color: var(--text);
+      cursor: default;
+      white-space: nowrap;
+      border-radius: 6px;
+    }
+    .ct.active { background: var(--bg-subtle); font-weight: 600; }
+    .ct .num {
+      background: rgba(175,184,193,0.2);
+      padding: 0 7px;
+      border-radius: 2em;
+      font-size: 12px;
+      color: var(--text);
+      margin-left: 4px;
+    }
+    .ct.active .num { background: white; }
+
+    /* ===========================================================
+       TWO-COLUMN LAYOUT (main + sidebar)
+       Collapses to one column on small screens.
+    =========================================================== */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 296px;
+      gap: 32px;
+    }
+    @media (max-width: 768px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    /* ===========================================================
+       AVATARS  —  colored initial circles
+    =========================================================== */
+    .avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--marigold);
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .avatar.sm  { width: 20px; height: 20px; font-size: 10px; }
+    .avatar.md  { width: 24px; height: 24px; font-size: 12px; }
+    .avatar.sayan { background: var(--rose); }
+
+    /* ===========================================================
+       COMMENT CARD  —  the description
+    =========================================================== */
+    .comment {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .comment-header {
+      background: var(--bg-subtle);
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    .comment-author { font-weight: 600; }
+    .comment-meta   { color: var(--text-muted); }
+    .role-badge {
+      font-size: 11px;
+      padding: 0 7px;
+      border-radius: 2em;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      line-height: 18px;
+    }
+    .comment-body {
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .comment-body p { margin-bottom: 12px; }
+    .comment-body p:last-child { margin-bottom: 0; }
+    .comment-body strong { font-weight: 600; }
+    .comment-body em {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 18px;
+    }
+
+    /* ===========================================================
+       COMMITS LIST
+    =========================================================== */
+    .commits-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .commits-list {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .commit-group-header {
+      background: var(--bg-subtle);
+      padding: 8px 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .commit-group-header strong { color: var(--text); font-weight: 600; }
+    .commit-row {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .commit-row:last-child { border-bottom: none; }
+    .commit-content { flex: 1; min-width: 0; }
+    .commit-msg {
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 500;
+      word-break: break-word;
+    }
+    .commit-author {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .commit-sha {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 3px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    /* ===========================================================
+       CHECKS PANEL
+    =========================================================== */
+    .checks {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 6px;
+      margin-top: 24px;
+      overflow: hidden;
+    }
+    .checks-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 16px;
+      background: var(--green-bg);
+      border-bottom: 1px solid var(--green-border);
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .checks-header .icon {
+      width: 20px; height: 20px;
+      background: var(--green);
+      color: white;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .check-item {
+      padding: 10px 16px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .check-item:first-of-type { border-top: none; }
+    .check-tick {
+      color: var(--green);
+      font-weight: 700;
+    }
+    .check-name {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+    .check-desc { color: var(--text-muted); flex: 1; }
+    .check-result { color: var(--text-muted); font-size: 12px; }
+
+    /* ===========================================================
+       MERGE BOX  —  the green-bordered "ready to merge" card
+    =========================================================== */
+    .merge-box {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 24px;
+    }
+    .merge-header {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg);
+    }
+    .merge-icon {
+      width: 32px; height: 32px;
+      background: var(--green);
+      color: white;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+    .merge-title-row { font-weight: 600; font-size: 14px; }
+    .merge-sub { color: var(--text-muted); font-size: 13px; margin-top: 2px; }
+    .merge-action {
+      padding: 16px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+    }
+    .btn-merge {
+      background: var(--green);
+      color: white;
+      border: 1px solid rgba(31,35,40,0.15);
+      padding: 6px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: var(--font-body);
+    }
+    .btn-merge:hover { background: var(--green-hover); }
+
+    /* The inline confirmation form (revealed on first click) */
+    .confirm-form {
+      display: none;
+      padding: 16px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+    }
+    .confirm-form.show { display: block; }
+    .field-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    /* The merge commit title input — where "Will you marry me?" types itself out.
+       We style it with Instrument Serif so it pops emotionally. */
+    .commit-title-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: white;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 26px;
+      color: var(--text);
+      margin-bottom: 14px;
+      min-height: 50px;
+    }
+    .commit-title-input:focus { outline: 2px solid var(--marigold); outline-offset: 1px; }
+    .commit-desc-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: white;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      min-height: 38px;
+    }
+    .confirm-actions { display: flex; gap: 8px; }
+    .btn-confirm {
+      background: var(--green);
+      color: white;
+      border: 1px solid rgba(31,35,40,0.15);
+      padding: 6px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .btn-confirm.ready { opacity: 1; }
+    .btn-confirm:hover { background: var(--green-hover); }
+    .btn-cancel {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 16px;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .btn-cancel.ready { opacity: 1; }
+
+    /* ===========================================================
+       MERGED STATE  —  shown only after he confirms
+    =========================================================== */
+    .merged-state {
+      display: none;
+      border: 1px solid var(--purple);
+      background: var(--purple-bg);
+      border-radius: 6px;
+      padding: 40px 24px;
+      margin-top: 24px;
+      text-align: center;
+      animation: fadeUp 0.7s ease;
+    }
+    .merged-state.show { display: block; }
+    .merged-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--purple);
+      color: white;
+      padding: 4px 14px;
+      border-radius: 2em;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+    .merged-title {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(40px, 8vw, 60px);
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .merged-info { color: var(--text-muted); font-size: 14px; margin-bottom: 8px; }
+    .merged-info strong { color: var(--text); }
+    .merged-heart {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rose);
+      margin-top: 28px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===========================================================
+       SIDEBAR
+    =========================================================== */
+    .sidebar { font-size: 13px; }
+    .sidebar-section {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .sidebar-section:first-child { padding-top: 0; }
+    .sidebar-section:last-child { border-bottom: none; }
+    .sidebar-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .sidebar-value { color: var(--text-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sidebar-value .name { color: var(--text); font-weight: 600; }
+    .sidebar-value .status { color: var(--green); font-size: 12px; margin-left: 4px; }
+
+    .label-pill {
+      display: inline-block;
+      padding: 0 10px;
+      border-radius: 2em;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 22px;
+      margin: 2px 4px 2px 0;
+    }
+
+    /* ===========================================================
+       FLOATING HEARTS  —  triggered after merge
+    =========================================================== */
+    .heart-float {
+      position: fixed;
+      bottom: -40px;
+      color: var(--rose);
+      animation: floatUp 6s ease-in forwards;
+      pointer-events: none;
+      z-index: 100;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      100% { transform: translateY(-110vh) rotate(20deg); opacity: 0; }
+    }
+
+    /* Respect reduced-motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Mobile polish */
+    @media (max-width: 600px) {
+      .container { padding: 16px; }
+      .pr-title { font-size: 24px; }
+      .commit-sha { display: none; }
+      .commit-title-input { font-size: 22px; }
+      .nav { padding: 12px 16px; }
+      .repo-header, .repo-tabs { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       TOP NAV
+  ============================================================ -->
+  <nav class="nav">
+    <span class="nav-logo">◉</span>
+    <span class="nav-path">diya<span class="sep">/</span>us-forever</span>
+  </nav>
+
+  <!-- ============================================================
+       REPO HEADER + REPO TABS
+  ============================================================ -->
+  <header class="repo-header">
+    <div class="repo-name">
+      <span class="owner">diya</span><span class="slash">/</span><span class="name">us-forever</span>
+      <span class="repo-badge">Private</span>
+    </div>
+  </header>
+  <div class="repo-tabs">
+    <div class="repo-tab">&lt;/&gt; Code</div>
+    <div class="repo-tab">⊙ Issues <span class="count">0</span></div>
+    <div class="repo-tab active">⇄ Pull requests <span class="count">1</span></div>
+    <div class="repo-tab">▶ Actions</div>
+    <div class="repo-tab">⊞ Projects</div>
+    <div class="repo-tab">⚙ Settings</div>
+  </div>
+
+  <div class="container">
+
+    <!-- ========================================================
+         PR TITLE + STATUS
+    ======================================================== -->
+    <h1 class="pr-title">
+      us/forever
+      <span class="pr-num">#1</span>
+    </h1>
+    <div class="pr-meta">
+      <span class="pr-status-pill">Open</span>
+      <span class="pr-meta-text">
+        <strong>diya</strong> wants to merge <strong>5 commits</strong> into
+        <span class="branch">main</span> from <span class="branch">diya/us-forever</span>
+      </span>
+    </div>
+
+    <!-- ========================================================
+         CONTENT TABS
+    ======================================================== -->
+    <div class="content-tabs">
+      <div class="ct active">🗨 Conversation <span class="num">2</span></div>
+      <div class="ct">⊙ Commits <span class="num">5</span></div>
+      <div class="ct">✓ Checks <span class="num">4</span></div>
+      <div class="ct">📄 Files changed <span class="num">1</span></div>
+    </div>
+
+    <!-- ========================================================
+         MAIN LAYOUT
+    ======================================================== -->
+    <div class="layout">
+
+      <!-- ====================================================
+           MAIN COLUMN
+      ==================================================== -->
+      <main>
+
+        <!-- DESCRIPTION CARD (your custom text, preserved exactly) -->
+        <div class="comment">
+          <div class="comment-header">
+            <div class="avatar md">D</div>
+            <span class="comment-author">diya</span>
+            <span class="comment-meta">commented on Jun 20, 2026</span>
+            <span class="role-badge">Author</span>
+            <span class="role-badge">Owner</span>
+          </div>
+          <div class="comment-body">
+            <p>hi,</p>
+            <p>We've been running on a temporary patch for a while now — the <strong>long-distance config</strong>. It worked. It got us through 11-hour time gaps, missed calls, long ass flights to see each other, and a hundred Saturday date nights/mornings spent on FaceTime, absolutely gut-wrenching fights and mind boggling smashes.</p>
+            <p>But it was never the production version.</p>
+            <p>This PR makes it permanent.</p>
+            <p><em>— diya</em></p>
+          </div>
+        </div>
+
+        <!-- COMMITS -->
+        <div class="commits-title">⊙ 5 commits</div>
+        <div class="commits-list">
+          <div class="commit-group-header"><strong>Commits on Jan 8, 2025</strong></div>
+          <div class="commit-row">
+            <div class="avatar sm">D</div>
+            <div class="commit-content">
+              <div class="commit-msg">init: the day i first messaged you</div>
+              <div class="commit-author">diya committed on Jan 8, 2025</div>
+            </div>
+            <div class="commit-sha">a1b2c3d</div>
+          </div>
+
+          <div class="commit-group-header"><strong>Commits on Jan 14, 2025</strong></div>
+          <div class="commit-row">
+            <div class="avatar sm">D</div>
+            <div class="commit-content">
+              <div class="commit-msg">feat: our first date (ended at 12am since you had to work and u apologized very cutely)</div>
+              <div class="commit-author">diya committed on Jan 14, 2025</div>
+            </div>
+            <div class="commit-sha">e4f5g6h</div>
+          </div>
+
+          <div class="commit-group-header"><strong>Commits on Jan 25, 2025</strong></div>
+          <div class="commit-row">
+            <div class="avatar sm">D</div>
+            <div class="commit-content">
+              <div class="commit-msg">feat: "i love you" — co-authored (exact destination: Flea Market)</div>
+              <div class="commit-author">diya and sayan committed on Jan 25, 2025</div>
+            </div>
+            <div class="commit-sha">i7j8k9l</div>
+          </div>
+
+          <div class="commit-group-header"><strong>Commits on Jun 20, 2026</strong></div>
+          <div class="commit-row">
+            <div class="avatar sm">D</div>
+            <div class="commit-content">
+              <div class="commit-msg">fix: turns out i always come back</div>
+              <div class="commit-author">diya committed on Jun 20, 2026</div>
+            </div>
+            <div class="commit-sha">m0n1o2p</div>
+          </div>
+          <div class="commit-row">
+            <div class="avatar sm">D</div>
+            <div class="commit-content">
+              <div class="commit-msg">release: this moment</div>
+              <div class="commit-author">diya committed just now</div>
+            </div>
+            <div class="commit-sha">HEAD</div>
+          </div>
+        </div>
+
+        <!-- CHECKS -->
+        <div class="checks">
+          <div class="checks-header">
+            <span class="icon">✓</span>
+            All checks have passed
+            <span style="color: var(--text-muted); font-weight: 400; margin-left: auto; font-size: 13px;">4 successful checks</span>
+          </div>
+          <div class="check-item">
+            <span class="check-tick">✓</span>
+            <span class="check-name">love-verified</span>
+            <span class="check-desc">— 547 days confirmed</span>
+            <span class="check-result">passing</span>
+          </div>
+          <div class="check-item">
+            <span class="check-tick">✓</span>
+            <span class="check-name">vibe-check</span>
+            <span class="check-desc">— immaculate</span>
+            <span class="check-result">passing</span>
+          </div>
+          <div class="check-item">
+            <span class="check-tick">✓</span>
+            <span class="check-name">timezone-tolerance</span>
+            <span class="check-desc">— 11hr offset, handled</span>
+            <span class="check-result">passing</span>
+          </div>
+          <div class="check-item">
+            <span class="check-tick">✓</span>
+            <span class="check-name">distance-check</span>
+            <span class="check-desc">— mumbai ↔ cali, in range</span>
+            <span class="check-result">passing</span>
+          </div>
+        </div>
+
+        <!-- MERGE BOX (where the real magic happens) -->
+        <div class="merge-box" id="mergeBox">
+          <div class="merge-header">
+            <div class="merge-icon">✓</div>
+            <div>
+              <div class="merge-title-row">This branch has no conflicts with the base branch</div>
+              <div class="merge-sub">Merging can be performed automatically.</div>
+            </div>
+          </div>
+          <div class="merge-action" id="mergeAction">
+            <button class="btn-merge" onclick="openConfirm()">Merge pull request</button>
+            <span style="margin-left:10px; color: var(--text-muted); font-size:13px;">
+              You can also <a href="#">open this in GitHub Desktop</a> or view command line instructions.
+            </span>
+          </div>
+
+          <!-- Confirmation form (hidden until "Merge pull request" is clicked) -->
+          <div class="confirm-form" id="confirmForm">
+            <div class="field-label">Merge commit message</div>
+            <input class="commit-title-input" id="titleInput" value="" readonly>
+            <div class="field-label">Extended description</div>
+            <input class="commit-desc-input" id="descInput" value="" readonly>
+            <div class="confirm-actions">
+              <button class="btn-confirm" id="confirmBtn" onclick="confirmMerge()">Confirm merge</button>
+              <button class="btn-cancel" id="cancelBtn" onclick="cancelMerge()">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MERGED STATE -->
+        <div class="merged-state" id="mergedState">
+          <div class="merged-pill">⊙ Merged</div>
+          <div class="merged-title">forever, then.</div>
+          <div class="merged-info">
+            <strong>diya</strong> merged 5 commits into <span class="branch">main</span> from <span class="branch">diya/us-forever</span><span id="mergeTimestamp"></span>
+          </div>
+          <div class="merged-info">All checks passed. All commits squashed. One branch from here on out.</div>
+          <div class="merged-heart">i love you, sayan. — d</div>
+        </div>
+
+      </main>
+
+      <!-- ====================================================
+           SIDEBAR
+      ==================================================== -->
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-label">Reviewers</div>
+          <div class="sidebar-value">
+            <span class="avatar sm sayan">S</span>
+            <span class="name">sayan</span>
+            <span class="status">awaiting review</span>
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">Assignees</div>
+          <div class="sidebar-value">
+            <span class="avatar sm sayan">S</span>
+            <span class="name">sayan</span>
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">Labels</div>
+          <div>
+            <span class="label-pill" style="background:#ffd6e8; color:#9d174d;">love</span>
+            <span class="label-pill" style="background:#fff4d6; color:#92400e;">forever</span>
+            <span class="label-pill" style="background:#d6f4ff; color:#075985;">high priority</span>
+            <span class="label-pill" style="background:#d6ffe1; color:#14532d;">breaking change</span>
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">Milestone</div>
+          <div class="sidebar-value">
+            <a href="#">the rest of our lives</a>
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">1 participant</div>
+          <div class="sidebar-value">
+            <span class="avatar md">D</span>
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">Lock conversation</div>
+          <div class="sidebar-value">never.</div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       INTERACTION LOGIC
+       Real-GitHub merge has a TWO-STEP flow:
+         1. Click "Merge pull request" → inline form expands
+         2. Click "Confirm merge"      → it actually merges
+       We mimic that exactly. The little trick: when the form
+       opens, the merge commit title TYPES itself out as
+       "Will you marry me?" — so the proposal appears letter
+       by letter inside what looks like a normal Git field.
+    ============================================================ */
+
+    function openConfirm() {
+      // Hide the green button row
+      document.getElementById('mergeAction').style.display = 'none';
+
+      // Show the form
+      const form = document.getElementById('confirmForm');
+      form.classList.add('show');
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // Grab the input fields and the action buttons
+      const titleInput = document.getElementById('titleInput');
+      const descInput  = document.getElementById('descInput');
+      const confirmBtn = document.getElementById('confirmBtn');
+      const cancelBtn  = document.getElementById('cancelBtn');
+
+      // Reset state in case it's reopened
+      titleInput.value = '';
+      descInput.value  = '';
+      confirmBtn.classList.remove('ready');
+      cancelBtn.classList.remove('ready');
+
+      // After a short pause, type "Will you marry me?" letter by letter,
+      // then type the description, then fade the buttons in.
+      setTimeout(() => {
+        typeText(titleInput, 'Will you be my bf?', 85, () => {
+          setTimeout(() => {
+            typeText(descInput, "// run this when you're ready", 35, () => {
+              // The buttons fade in only AFTER the question has fully appeared.
+              // Forces him to read it before he can click.
+              confirmBtn.classList.add('ready');
+              cancelBtn.classList.add('ready');
+            });
+          }, 400);
+        });
+      }, 600);
+    }
+
+    function cancelMerge() {
+      document.getElementById('mergeAction').style.display = 'block';
+      document.getElementById('confirmForm').classList.remove('show');
+    }
+
+    /* When he hits Confirm merge: brief loading, then the celebration */
+    function confirmMerge() {
+      const btn = document.getElementById('confirmBtn');
+      btn.disabled = true;
+      btn.textContent = 'Merging…';
+
+      setTimeout(() => {
+        document.getElementById('mergeBox').style.display = 'none';
+        document.getElementById('mergedState').classList.add('show');
+
+        // Stamp today's date in a clean format
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-US', {
+          year: 'numeric', month: 'short', day: 'numeric'
+        });
+        document.getElementById('mergeTimestamp').textContent = ' on ' + dateStr + '.';
+
+        document.getElementById('mergedState').scrollIntoView({
+          behavior: 'smooth', block: 'center'
+        });
+
+        dropHearts();
+      }, 1400);
+    }
+
+    /* ============================================================
+       TYPING ANIMATION
+       Reveals a string one character at a time into an input.
+       `speed` is milliseconds per character.
+    ============================================================ */
+    function typeText(el, text, speed, onDone) {
+      let i = 0;
+      const tick = setInterval(() => {
+        el.value = text.substring(0, i + 1);
+        i++;
+        if (i >= text.length) {
+          clearInterval(tick);
+          if (onDone) onDone();
+        }
+      }, speed);
+    }
+
+    /* ============================================================
+       FLOATING HEARTS
+       Creates ~30 hearts at random horizontal positions,
+       lets CSS animate them rising up. Removes each from the
+       DOM after its animation finishes (keeps memory clean).
+    ============================================================ */
+    function dropHearts() {
+      const shapes = ['♡', '♥', '❤'];
+      let made = 0;
+      const interval = setInterval(() => {
+        const h = document.createElement('div');
+        h.className = 'heart-float';
+        h.textContent = shapes[made % shapes.length];
+        h.style.left = Math.random() * 100 + 'vw';
+        h.style.animationDuration = (4 + Math.random() * 4) + 's';
+        h.style.fontSize = (16 + Math.random() * 16) + 'px';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 9000);
+        made++;
+        if (made >= 30) clearInterval(interval);
+      }, 200);
+    }
+  </script>
+</body>
+</html>
